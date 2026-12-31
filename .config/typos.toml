@@ -1,0 +1,20 @@
+[default]
+extend-ignore-re = [
+  '\(\[.*\]\(https:\/\/github\.com\/.*\)\)', # CHANGELOG.md links
+  '-g[0-9a-f]{7,}\b', # git describe hashes, like copier-answers.yml's _commit
+  '(?m)^\| \d{4}-\d{2}-\d{2} \| [0-9a-f]{7,} \|', # commits in integration-test Test Records rows
+]
+
+[default.extend-words]
+# Author Name Components
+Nate = "Nate"
+Scherer = "Scherer"
+# GitHub Username
+natescherer = "natescherer"
+# GitHub Organization
+postmodern-templates = "postmodern-templates"
+# Repo Name
+repo-template-integration-test-1798753156-b = "repo-template-integration-test-1798753156-b"
+# Tool Names
+arbitre = "arbitre"
+# Custom Words Below

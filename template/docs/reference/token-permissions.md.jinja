@@ -1,0 +1,67 @@
+# Secrets and Tokens
+
+This page lists the credentials this project needs and why. No {% if covers_github and covers_azdo %}workflow or pipeline{% elif covers_github %}workflow{% else %}pipeline{% endif %} needs a
+Personal Access Token: CI runs as {% if covers_github and covers_azdo %}each platform's built-in identity (`GITHUB_TOKEN` /
+`$(System.AccessToken)`){% elif covers_github %}GitHub's built-in `GITHUB_TOKEN`{% else %}Azure DevOps's built-in `$(System.AccessToken)`{% endif %}, and repo setup uses your own CLI session.
+
+## CLI Session
+{%- if covers_github %}
+
+=== "GitHub"
+
+    Repo setup (and, in Template projects, the integration test scripts) runs as whoever is
+    logged in via `gh auth login`. That session needs the `repo` and `workflow` scopes, which
+    `gh auth login` grants by default. Check with `gh auth status`.
+{%- endif %}
+{%- if covers_azdo %}
+
+=== "Azure DevOps"
+
+    Repo setup (and, in Template projects, the integration test scripts) runs as whoever is
+    logged in via `az login`. That account needs access to the target Azure DevOps project, plus
+    permission to create repos, pipelines, and branch policies in it.
+{%- endif %}
+
+## Secrets
+{% if is_template or key_vault_secrets %}
+CI reads each secret below. Store them as [Secret Management](../secret-management/index.md)
+describes.
+{%- else %}
+CI reads no secrets: it neither sends update alerts nor publishes code coverage.
+{%- endif %}
+{%- if is_template or using_azdo or template_update_alerts %}
+
+### APPRISE_URL
+
+{% if is_template and covers_azdo %}With `template_update_alerts`, the Copier update check on both platforms needs a secret or
+variable named **APPRISE_URL**. On Azure DevOps, the Monthly Maintenance pipeline's Renovate job
+needs it either way, to notify when it opens PRs{% elif is_template %}With `template_update_alerts`, the Copier update check needs a secret named
+**APPRISE_URL**{% elif using_github %}The Copier update check needs a secret named **APPRISE_URL**{% else %}{% if template_update_alerts %}The Copier update check, a job in the Monthly Maintenance pipeline, needs a variable named
+**APPRISE_URL**, and that pipeline's Renovate job also notifies through it when it opens PRs{% else %}The Monthly Maintenance pipeline's Renovate job needs a variable named **APPRISE_URL**, to
+notify when it opens PRs{% endif %}{% endif %}{% if covers_azdo and (is_template or zensical_repo) %}; the docs pipeline needs it too, since it merges its own PR and
+notifies when that succeeds or PR validation fails{% endif %}.
+It's an [Apprise](https://github.com/caronc/apprise) URL for wherever the notifications should go:
+email, Slack, Discord, ntfy, Pushover, or one of 80+ other services. Apprise's docs give each
+service's URL format.
+{%- endif %}
+{%- if covers_azdo %}
+
+### GITHUB_COM_TOKEN
+
+(Azure DevOps only.) Renovate looks up most dependency versions on github.com, and skips every
+dependency hosted there without a token, so Monthly Maintenance's Renovate job fails without
+one. Every pipeline uses it when it's set: mise downloads tools from github.com, and the Repo
+Health Check job checks github.com links, and Microsoft-hosted agents share github.com's
+unauthenticated rate limit by IP, so a run without a token can fail on a 403. Create a
+[personal access token](https://github.com/settings/tokens) with **no scopes** on any GitHub
+account, then store it.{% if is_template or using_key_vault %} {% if is_template %}With Azure Key
+Vault, it's required{% else %}It's required{% endif %}: every pipeline reads it from the vault, and fails without it.{% endif %}
+{%- endif %}
+{%- if covers_github and (is_template or code_coverage) %}
+
+### CODECOV_TOKEN
+
+(GitHub with `code_coverage` only.) The PR validation workflow uploads `coverage.xml` to
+[Codecov](https://codecov.io/) with this token. Copy it from the repo's settings page on
+codecov.io after installing the Codecov GitHub App (see [Prerequisites](../getting-started/prerequisites.md)).
+{%- endif %}

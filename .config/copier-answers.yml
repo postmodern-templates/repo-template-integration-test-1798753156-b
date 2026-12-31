@@ -1,0 +1,25 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v1.0.0
+_src_path: https://github.com/postmodern-templates/repo-template
+agent_instructions: true
+author_name: Nate Scherer
+code_coverage: false
+copyright_year: '2026'
+developer_platform: GitHub
+extensible_template: true
+github_org: postmodern-templates
+github_username: natescherer
+license: MIT
+lifecycle: Pre-Alpha
+project_description: Integration Test - NOT FOR PUBLIC USE, safe to delete
+project_initialized: true
+project_name: Integration Test
+project_type: Template
+project_visibility: Public
+renovate_parent_dependencies: false
+repo_name: repo-template-integration-test-1798753156-b
+repo_setup_actions: Create Repo
+secrets_store: Platform Secrets
+template_offers_azdo: true
+template_update_alerts: true
+zensical_target: docs-site Directory in Repo

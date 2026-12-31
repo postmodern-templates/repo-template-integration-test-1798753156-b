@@ -1,0 +1,6 @@
+[tools]
+jq = "1.8.2"
+
+[tools."github:unraid/apprise-go"]
+version = "0.4.2"
+rename_exe = "apprise"
